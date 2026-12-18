@@ -1,19 +1,11 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Sparkles, Activity, Volume2, ExternalLink, X, Heart } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 
 export default function MochiBeacon() {
   const [isOpen, setIsOpen] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
-
-  const zenQuotes = [
-    "Zero unhandled promises. Stay calm and sip warm matcha.",
-    "True uptime is inner peace: no alert fatigue in the hot springs.",
-    "Observability without calm is just noise. Watch the pulse breathe.",
-    "Citrus balanced on the head, services humming across five continents.",
-  ];
-  const [quoteIndex, setQuoteIndex] = useState(0);
 
   const playZenChime = () => {
     try {
@@ -46,64 +38,47 @@ export default function MochiBeacon() {
 
   const handleToggle = () => {
     playZenChime();
-    if (!isOpen) {
-      setQuoteIndex((prev) => (prev + 1) % zenQuotes.length);
-    }
-    setIsOpen(!isOpen);
+    setIsOpen((open) => !open);
   };
 
   return (
-    <aside aria-label="Zen SRE Companion" className="fixed bottom-5 left-5 z-40 flex flex-col items-start pointer-events-none select-none">
-      {/* Speech Bubble */}
+    <aside aria-label="Mochi companion" className="fixed bottom-20 left-4 sm:left-6 z-40 flex flex-col items-start pointer-events-none select-none">
       {isOpen && (
-        <div className="pointer-events-auto mb-3 w-76 p-4 rounded-2xl bg-black/85 border border-emerald-500/30 shadow-2xl backdrop-blur-xl space-y-2 animate-in fade-in slide-in-from-bottom-2 duration-200">
-          <div className="flex items-center justify-between text-[11px] font-mono text-emerald-400">
-            <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider">
-              <span>🦫</span> MOCHI // ZEN DOCTRINE
-            </span>
+        <div className="pointer-events-auto mb-3 w-72 max-w-[calc(100vw-2rem)] p-4 rounded-xl bg-[#111416] border border-[#303632] shadow-lg space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-[#ECEDEE]">Mochi</h2>
             <button
               onClick={() => setIsOpen(false)}
-              className="p-1 rounded-lg hover:bg-white/10 text-slate-400 hover:text-white"
+              className="p-1 rounded-md hover:bg-[#202622] text-[#A5AEA9] hover:text-white cursor-pointer"
+              aria-label="Close Mochi"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
-          <p className="text-xs text-slate-200 font-sans italic leading-relaxed">
-            &ldquo;{zenQuotes[quoteIndex]}&rdquo;
+          <p className="text-sm text-[#D0D5D2] leading-relaxed">
+            Mochi plays a short chime when you open or close this panel.
           </p>
-          <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-[10px] font-mono text-slate-400">
-            <span className="flex items-center gap-1 text-emerald-400">
-              <Activity className="w-3 h-3 animate-pulse" />
-              <span>SRE Uptime: 99.99%</span>
-            </span>
+          <div className="pt-2 border-t border-[#303632] flex justify-end text-xs">
             <a
               href="https://craft.anuraaggrao.com/companions"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-emerald-300 flex items-center gap-1"
+              className="text-emerald-300 hover:text-emerald-200 flex items-center gap-1"
             >
-              <span>Companions Lab</span>
-              <ExternalLink className="w-2.5 h-2.5" />
+              <span>Explore companions</span>
+              <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </a>
           </div>
         </div>
       )}
 
-      {/* Main Beacon Capsule */}
       <button
         onClick={handleToggle}
-        className="pointer-events-auto flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-black/80 hover:bg-black/95 border border-emerald-500/30 text-white shadow-xl hover:scale-105 transition-all backdrop-blur-xl group cursor-pointer"
-        title="Mochi the Zen Capybara - Click for uptime wisdom"
+        className="pointer-events-auto flex items-center gap-2 px-3 py-2 rounded-lg bg-[#111416] hover:bg-[#1B211D] border border-[#3A423D] text-white transition-colors cursor-pointer"
+        aria-label={`${isOpen ? "Close" : "Open"} Mochi companion and play a chime`}
+        aria-expanded={isOpen}
       >
-        <span className="text-sm">🦫</span>
-        <div className="flex flex-col text-left">
-          <span className="text-[11px] font-mono font-bold leading-tight group-hover:text-emerald-300 transition-colors">
-            Mochi
-          </span>
-          <span className="text-[9px] font-mono text-emerald-400 uppercase tracking-widest leading-none">
-            NOMINAL
-          </span>
-        </div>
+        <span className="text-sm font-medium">Mochi</span>
       </button>
     </aside>
   );

@@ -6,8 +6,6 @@ import { Sparkles, Shuffle, Download, ChevronDown, ChevronUp, Sun, Sunset, Moon,
 import { type TimeOfDay } from "@/lib/timeUtils";
 import { PresetButton } from "@/components/PresetButton";
 import { getAllThemes, type ThemeName } from "@/lib/themes";
-import { PaletteConfig } from "@/lib/themes/themeTypes";
-import { COLOR_PALETTE } from "@/lib/colorPalette";
 
 interface ControlsProps {
   /** Visual time override for backgrounds (independent of displayed time) */
@@ -22,8 +20,6 @@ interface ControlsProps {
   onToggleDarkMode: () => void;
   currentTheme?: ThemeName;
   onThemeChange?: (theme: ThemeName) => void;
-  palette?: PaletteConfig;
-  variantSeed?: number;
 }
 
 function ControlsComponent({
@@ -38,8 +34,6 @@ function ControlsComponent({
   onToggleDarkMode,
   currentTheme = "lush_lake",
   onThemeChange,
-  palette,
-  variantSeed,
 }: ControlsProps) {
   const [open, setOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
@@ -56,8 +50,6 @@ function ControlsComponent({
     onVisualTimeChange(p);
   };
 
-  const seedHex = variantSeed !== undefined ? variantSeed.toString(16).toUpperCase().padStart(6, "0").slice(-6) : undefined;
-
   return (
     <motion.div
       initial={{ opacity: 0, y: 24 }}
@@ -66,19 +58,11 @@ function ControlsComponent({
       className="w-full max-w-md mx-auto"
     >
       <div
-        className="rounded-2xl overflow-hidden"
-        style={{
-          background: "rgba(15, 16, 18, 0.88)",
-          backdropFilter: "blur(24px) saturate(180%)",
-          WebkitBackdropFilter: "blur(24px) saturate(180%)",
-          border: "1px solid rgba(255, 255, 255, 0.12)",
-          boxShadow:
-            "0 20px 50px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
-        }}
+        className="overflow-hidden rounded-2xl border border-[#303632] bg-[#111416]"
       >
         {/* ── Toggle header ──────────────────────────────────────── */}
         <button
-          className="flex w-full items-center justify-between px-6 py-3.5 transition-colors duration-200 cursor-pointer group hover:bg-white/5"
+          className="flex w-full items-center justify-between px-6 py-3.5 transition-colors duration-200 cursor-pointer group hover:bg-[#181D1A]"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label="Toggle scene controls"
@@ -88,11 +72,11 @@ function ControlsComponent({
         >
           <div className="flex items-center gap-2">
             <Sparkles size={14} className="text-white group-hover:text-amber-300 transition-colors" />
-            <span className="text-xs font-semibold tracking-widest uppercase text-[#ECEDEE]">
+            <span className="text-sm font-semibold text-[#ECEDEE]">
               Scene Controls
             </span>
           </div>
-          <span className="text-xs font-mono uppercase tracking-wider text-[#889096] group-hover:text-white transition-colors flex items-center gap-1.5">
+          <span className="text-sm text-[#A5AEA9] group-hover:text-white transition-colors flex items-center gap-1.5">
             <span>{open ? "Close" : "Customize"}</span>
             {open ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
           </span>
@@ -110,78 +94,72 @@ function ControlsComponent({
               className="overflow-hidden"
             >
               <div className="px-6 pb-5 flex flex-col gap-4">
-                <div className="h-px bg-white/10" />
+                <div className="h-px bg-[#303632]" />
 
                 {/* 1. Scene Lighting Selector (Strictly visual — local clock is decoupled) */}
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold tracking-widest uppercase text-[#889096]">
-                      Scene Lighting
+                    <span className="text-sm font-semibold text-[#D0D5D2]">
+                      Scene lighting
                     </span>
-                    <span className="text-[0.68rem] font-mono text-white/55 tracking-normal">
-                      Visual only · Clock stays live
+                    <span className="text-xs text-[#A5AEA9]">
+                      Changes the scenery, not the clock
                     </span>
                   </div>
 
                   <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
                     <PresetButton
-                      preset="live"
                       icon={<RotateCcw size={13} />}
                       label="Live"
                       isActive={currentPreset === "live"}
                       onClick={() => setPreset("live")}
-                      ariaLabel="Sync scenery lighting with live real-time hour"
+                      ariaLabel="Match scenery lighting to the current time"
                     />
                     <PresetButton
-                      preset="day"
                       icon={<Sun size={13} />}
                       label="Day"
                       isActive={currentPreset === "day"}
                       onClick={() => setPreset("day")}
-                      ariaLabel="Visual day lighting preset"
+                      ariaLabel="Use day lighting for the scenery"
                     />
                     <PresetButton
-                      preset="afternoon"
                       icon={<Sunrise size={13} />}
                       label="Afternoon"
                       isActive={currentPreset === "afternoon"}
                       onClick={() => setPreset("afternoon")}
-                      ariaLabel="Visual afternoon lighting preset"
+                      ariaLabel="Use afternoon lighting for the scenery"
                     />
                     <PresetButton
-                      preset="evening"
                       icon={<Sunset size={13} />}
                       label="Evening"
                       isActive={currentPreset === "evening"}
                       onClick={() => setPreset("evening")}
-                      ariaLabel="Visual evening lighting preset"
+                      ariaLabel="Use evening lighting for the scenery"
                     />
                     <PresetButton
-                      preset="night"
                       icon={<Moon size={13} />}
                       label="Night"
                       isActive={currentPreset === "night"}
                       onClick={() => setPreset("night")}
-                      ariaLabel="Visual night lighting preset"
+                      ariaLabel="Use night lighting for the scenery"
                     />
                   </div>
 
-                  {/* Active override status pill with 1-click reset */}
+                  {/* Active scene-time override */}
                   {visualTimeOverride && (
                     <motion.div
                       initial={{ opacity: 0, y: -4 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[0.68rem] text-amber-200"
+                      className="flex items-center justify-between gap-3 rounded-md border border-[#46534C] bg-[#171D19] px-3 py-2 text-xs text-[#D0D5D2]"
                     >
-                      <span className="flex items-center gap-1.5 font-medium">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                        <span>Visual lighting override active (Clock stays live)</span>
+                      <span>
+                        Using a fixed scene time. The clock stays live.
                       </span>
                       <button
                         onClick={() => setPreset("live")}
-                        className="text-amber-100 hover:text-white underline font-mono text-[0.65rem] cursor-pointer ml-2"
+                        className="shrink-0 text-emerald-300 hover:text-emerald-200 underline cursor-pointer"
                       >
-                        Reset to Live
+                        Reset
                       </button>
                     </motion.div>
                   )}
@@ -190,41 +168,31 @@ function ControlsComponent({
                 {/* 2. Procedural Landscape Controls */}
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold tracking-widest uppercase text-[#889096]">
-                      Procedural Landscape
+                    <span className="text-sm font-semibold text-[#D0D5D2]">
+                      Landscape
                     </span>
-                    {seedHex && (
-                      <span className="text-[0.65rem] font-mono px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-white/70">
-                        Seed #{seedHex}
-                      </span>
-                    )}
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2">
                     <button
                       onClick={onRandomizeScenery}
                       disabled={onSaveLoading}
-                      className="flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-3 sm:py-2.5 text-white/85 hover:text-white bg-white/10 hover:bg-white/16 border border-white/15 text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-12 sm:min-h-10"
-                      aria-label="Generate new landscape seed"
+                      className="flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-3 sm:py-2.5 text-[#ECEDEE] hover:text-white bg-[#171B19] hover:bg-[#202622] border border-[#3A423D] text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-12 sm:min-h-10"
+                      aria-label="Create a new landscape"
                     >
                       <Shuffle size={14} />
-                      <span>New Seed</span>
+                      <span>New landscape</span>
                     </button>
 
                     {onRandomizeAll && (
                       <button
                         onClick={onRandomizeAll}
                         disabled={onSaveLoading}
-                        className="flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-3 sm:py-2.5 text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-12 sm:min-h-10"
-                        style={{
-                          background: `linear-gradient(135deg, ${COLOR_PALETTE.neon.purple}30, ${COLOR_PALETTE.neon.magenta}30)`,
-                          border: `1.5px solid ${COLOR_PALETTE.neon.magenta}60`,
-                          color: COLOR_PALETTE.neon.magenta,
-                        }}
-                        aria-label="Randomize seed and theme"
+                        className="flex-1 flex items-center justify-center gap-2 rounded-lg px-4 py-3 sm:py-2.5 text-xs font-medium text-[#ECEDEE] bg-[#202622] hover:bg-[#29332C] border border-[#46534C] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-12 sm:min-h-10"
+                        aria-label="Change the landscape and theme"
                       >
                         <Sparkles size={14} />
-                        <span>Randomize All</span>
+                        <span>Change scene and theme</span>
                       </button>
                     )}
                   </div>
@@ -233,12 +201,12 @@ function ControlsComponent({
                 {/* 3. Scene Theme Selector */}
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold tracking-widest uppercase text-[#889096]">
+                    <span className="text-sm font-semibold text-[#D0D5D2]">
                       Theme
                     </span>
                     <button
                       onClick={() => setThemeMenuOpen(!themeMenuOpen)}
-                      className="transition-colors cursor-pointer text-xs font-mono flex items-center gap-1 text-[#889096] hover:text-[#ECEDEE]"
+                      className="transition-colors cursor-pointer text-sm flex items-center gap-1 text-[#A5AEA9] hover:text-[#ECEDEE]"
                       aria-label="Toggle theme menu"
                       aria-expanded={themeMenuOpen}
                     >
@@ -269,8 +237,8 @@ function ControlsComponent({
                               }}
                               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all cursor-pointer ${
                                 isSelected
-                                  ? "bg-white/20 text-white border border-white/30 shadow-sm"
-                                  : "bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/10"
+                                 ? "bg-[#202622] text-white border border-[#53645B]"
+                                 : "bg-[#151917] text-[#D0D5D2] hover:bg-[#1B211D] hover:text-white border border-[#303632]"
                               }`}
                               aria-current={isSelected ? "true" : "false"}
                             >
@@ -279,13 +247,12 @@ function ControlsComponent({
                                   {t.name}
                                   {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />}
                                 </div>
-                                <div className="text-[0.7rem] text-white/50 truncate max-w-[190px]">{t.description}</div>
                               </div>
                               {palettePreview && (
                                 <div className="flex items-center gap-1.5 ml-2 shrink-0">
-                                  <span className="w-2.5 h-2.5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: palettePreview.sky[0] }} />
-                                  <span className="w-2.5 h-2.5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: palettePreview.primary }} />
-                                  <span className="w-2.5 h-2.5 rounded-full border border-white/20 shadow-xs" style={{ backgroundColor: palettePreview.ground }} />
+                                   <span className="w-2.5 h-2.5 rounded-full border border-white/20" style={{ backgroundColor: palettePreview.sky[0] }} />
+                                   <span className="w-2.5 h-2.5 rounded-full border border-white/20" style={{ backgroundColor: palettePreview.primary }} />
+                                   <span className="w-2.5 h-2.5 rounded-full border border-white/20" style={{ backgroundColor: palettePreview.ground }} />
                                 </div>
                               )}
                             </button>
@@ -296,23 +263,23 @@ function ControlsComponent({
                   </AnimatePresence>
                 </div>
 
-                {/* 4. AMOLED Dark Mode & Save Scenery */}
-                <div className="flex items-center justify-between gap-3 pt-1 border-t border-white/10">
+                {/* Dark scene mode */}
+                <div className="flex items-center justify-between gap-3 pt-1 border-t border-[#303632]">
                   <div className="flex flex-col">
-                    <span className="text-xs font-semibold tracking-widest uppercase text-[#889096]">
-                      AMOLED Mode
+                    <span className="text-sm font-semibold text-[#D0D5D2]">
+                      Dark scene mode
                     </span>
-                    <span className="text-[0.68rem] text-[#889096]/70">True black (Night scenes)</span>
+                    <span className="text-xs text-[#A5AEA9]">Use darker scene colors</span>
                   </div>
                   <button
                     onClick={onToggleDarkMode}
                     className={`min-w-[84px] flex items-center justify-center rounded-xl px-3 py-2 text-xs font-medium border transition-all duration-200 cursor-pointer ${
                       darkModeEnabled
-                        ? "text-[#0F1011] bg-[#ECEDEE] border-[#ECEDEE] font-bold shadow-sm"
-                        : "text-[#ECEDEE]/75 bg-white/[0.06] hover:bg-white/[0.12] border-white/10 hover:text-white"
+                        ? "text-[#0F1011] bg-[#DDE5E0] border-[#DDE5E0] font-semibold"
+                        : "text-[#ECEDEE]/85 bg-[#171B19] hover:bg-[#202622] border-[#3A423D] hover:text-white"
                     }`}
                     aria-pressed={darkModeEnabled}
-                    aria-label="Toggle AMOLED dark mode"
+                    aria-label="Toggle darker scene colors"
                   >
                     {darkModeEnabled ? "Enabled" : "Disabled"}
                   </button>
@@ -322,16 +289,16 @@ function ControlsComponent({
                 <button
                   onClick={onSaveScenery}
                   disabled={onSaveLoading}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-[#ECEDEE] hover:text-white bg-white/[0.1] hover:bg-white/[0.16] border border-white/18 text-xs font-semibold tracking-wide transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-11 shadow-sm"
+                  className="w-full flex items-center justify-center gap-2 rounded-lg px-4 py-3 text-[#ECEDEE] hover:text-white bg-[#202622] hover:bg-[#29332C] border border-[#46534C] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed min-h-11"
                   aria-label="Save scenery as PNG image"
                 >
                   <Download size={14} />
-                  <span>{onSaveLoading ? "Rendering Scenery PNG..." : "Save Scenery Image"}</span>
+                  <span>{onSaveLoading ? "Creating image…" : "Save image"}</span>
                 </button>
 
                 {/* Save error feedback */}
                 {onSaveError && (
-                  <div className="rounded-lg bg-red-500/20 border border-red-500/50 px-3 py-2 text-xs text-red-200">
+                  <div className="rounded-md bg-[#321B1B] border border-[#7A3F3F] px-3 py-2 text-sm text-[#F2C9C9]">
                     {onSaveError}
                   </div>
                 )}
@@ -344,6 +311,5 @@ function ControlsComponent({
   );
 }
 
-// Memoize to prevent unnecessary re-renders when parent updates
 const Controls = memo(ControlsComponent);
 export default Controls;

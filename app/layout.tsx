@@ -4,7 +4,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Status",
-  description: "Live activity tracker — see what I'm up to right now.",
+  description: "Current local time, work status, and service availability.",
   icons: {
     icon: "/icon.svg",
   },

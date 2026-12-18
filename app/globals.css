@@ -18,44 +18,39 @@ body {
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --bg: #010102;
-  --surface: #0E1015;
-  --border: #23252A;
-  --border-strong: #34343A;
-  --text: #F7F8F8;
-  --text-muted: #8A8F98;
-  --accent: #5E6AD2;
+  --bg: #090B0D;
+  --surface: #111416;
+  --border: #2D3330;
+  --border-strong: #46534C;
+  --text: #F0F3F1;
+  --text-muted: #A5AEA9;
+  --accent: #4D9A73;
 }
 
 [data-theme="cyber"] {
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --bg: #08090E;
-  --surface: rgba(19, 23, 38, 0.75);
-  --border: rgba(139, 92, 246, 0.25);
-  --border-strong: rgba(139, 92, 246, 0.5);
-  --text: #F8FAFC;
-  --text-muted: #A5B4FC;
-  --accent: #8B5CF6;
+  --bg: #0B1011;
+  --surface: #12191A;
+  --border: #2B3835;
+  --border-strong: #435550;
+  --text: #F0F3F1;
+  --text-muted: #A5AEA9;
+  --accent: #4D9A73;
 }
 
 [data-theme="arcade"] {
   --font-serif: 'Cormorant Garamond', Georgia, serif;
   --font-sans: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
-  --bg: #0D0E15;
-  --surface: #181A28;
-  --border: #2A2E44;
-  --border-strong: #00FF66;
-  --text: #FFFFFF;
-  --text-muted: #A0A8C0;
-  --accent: #00FF66;
-}
-
-[data-theme="arcade"] body {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.5px, transparent 1.5px);
-  background-size: 20px 20px;
+  --bg: #101210;
+  --surface: #181B18;
+  --border: #343B35;
+  --border-strong: #505E52;
+  --text: #F0F3F1;
+  --text-muted: #A5AEA9;
+  --accent: #4D9A73;
 }
 
 body {
@@ -75,6 +70,6 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 /* Remove default focus ring in favour of custom ring */
 button:focus-visible,
 input:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline: 2px solid #78C99A;
   outline-offset: 2px;
 }

@@ -2,10 +2,9 @@
 "use client";
 
 import { useState, useLayoutEffect, useEffect, useRef, useCallback } from "react";
-import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
+import { Palette } from "lucide-react";
 
-const PulseStage = dynamic(() => import("@/components/PulseStage"), { ssr: false });
 import MochiBeacon from "@/components/MochiBeacon";
 
 import AnimatedBackground from "@/components/AnimatedBackground";
@@ -26,8 +25,16 @@ import {
 import { usePageVisibility } from "@/lib/hooks/usePageVisibility";
 import { useSaveScenery } from "@/lib/hooks/useSaveScenery";
 import { usePrefersDarkMode } from "@/lib/hooks/usePrefersDarkMode";
-import { getTextColorForPalette, getSecondaryTextColorForPalette } from "@/lib/colorUtils";
-import { type ThemeName, getThemeNames, THEME_REGISTRY } from "@/lib/themes";
+import { type ThemeName, getThemeNames } from "@/lib/themes";
+
+const UI_THEMES = ["obsidian", "cyber", "arcade"] as const;
+type UITheme = (typeof UI_THEMES)[number];
+const UI_THEME_NAMES: Record<UITheme, string> = {
+  obsidian: "Obsidian",
+  cyber: "Cyber",
+  arcade: "Arcade",
+};
+const PRESET_CYCLE: Array<TimeOfDay | null> = [null, "day", "afternoon", "evening", "night"];
 
 export default function Home() {
   /* ── Time state ─────────────────────────────────────────────────── */
@@ -39,20 +46,6 @@ export default function Home() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [sceneVariant, setSceneVariant] = useState<number>(1);
   const [theme, setTheme] = useState<ThemeName>("lush_lake");
-
-  // UI Theme (Obsidian / Cyber / Arcade)
-  const UI_THEMES = ["obsidian", "cyber", "arcade"] as const;
-  type UITheme = (typeof UI_THEMES)[number];
-  const UI_THEME_ICONS: Record<UITheme, string> = {
-    obsidian: "🖤",
-    cyber: "⚡",
-    arcade: "🕹️",
-  };
-  const UI_THEME_NAMES: Record<UITheme, string> = {
-    obsidian: "Obsidian",
-    cyber: "Cyber",
-    arcade: "Arcade",
-  };
 
   const [uiTheme, setUiTheme] = useState<UITheme>("obsidian");
 
@@ -144,8 +137,6 @@ export default function Home() {
     })()
     : 1;
 
-  const PRESET_CYCLE: Array<TimeOfDay | null> = [null, "day", "afternoon", "evening", "night"];
-
   const handleNextPreset = useCallback(() => {
     setVisualTimeOverride((current) => {
       const idx = PRESET_CYCLE.indexOf(current);
@@ -164,9 +155,6 @@ export default function Home() {
 
   return (
     <main className="relative min-h-screen w-full overflow-x-hidden flex flex-col items-center justify-center py-12 px-4">
-      {/* ── 3D Oscilloscope & Global Radar Stage ─────────────────── */}
-      <PulseStage />
-
       {/* ── Mochi the Zen Capybara Companion Beacon ──────────────── */}
       <MochiBeacon />
 
@@ -196,14 +184,8 @@ export default function Home() {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="text-center mb-1 flex flex-col items-center"
         >
-          <span
-            className="text-[0.68rem] font-bold tracking-[0.14em] uppercase mb-1.5 px-3 py-0.5 rounded-full border border-white/12 bg-[#0F1011]/80 backdrop-blur-md text-[#ECEDEE] shadow-sm"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            Live Status
-          </span>
           <h1
-            className="tracking-tight text-[#ECEDEE] drop-shadow-[0_2px_16px_rgba(0,0,0,0.8)]"
+            className="tracking-tight text-[#ECEDEE]"
             style={{
               fontFamily: "var(--font-serif)",
               fontSize: "clamp(2.2rem, 5.5vw, 3rem)",
@@ -212,16 +194,10 @@ export default function Home() {
           >
             Status
           </h1>
-          <p
-            className="text-[0.7rem] tracking-[0.15em] uppercase mt-0.5 px-2.5 py-0.5 rounded-full border border-white/10 bg-[#0F1011]/60 backdrop-blur-sm text-[#889096]"
-            style={{ fontFamily: "var(--font-mono)" }}
-          >
-            Activity Tracker
-          </p>
         </motion.div>
 
         {/* Status card */}
-        <StatusCard time={timeStr} date={dateStr} status={status} palette={mounted ? THEME_REGISTRY[theme].palettes[tod] : undefined} />
+        <StatusCard time={timeStr} date={dateStr} status={status} />
 
         {/* Scene controls */}
         <Controls
@@ -241,8 +217,6 @@ export default function Home() {
           onToggleDarkMode={() => setDarkMode((v) => !v)}
           currentTheme={theme}
           onThemeChange={setTheme}
-          palette={mounted ? THEME_REGISTRY[theme].palettes[tod] : undefined}
-          variantSeed={variantSeed}
         />
 
         {/* Fleet Telemetry Sentinel */}
@@ -254,8 +228,7 @@ export default function Home() {
             href="https://anuraaggrao.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="group text-[0.75rem] font-medium uppercase tracking-wider text-[#889096] hover:text-[#ECEDEE] transition-all px-4 py-2 rounded-full border border-white/14 hover:border-white/28 bg-[#0F1011]/80 hover:bg-[#0F1011] backdrop-blur-md shadow-lg flex items-center gap-1.5 cursor-pointer"
-            style={{ fontFamily: "var(--font-mono)" }}
+            className="group text-sm font-medium text-[#B4BBB8] hover:text-white transition-colors px-4 py-2 rounded-lg border border-[#343A37] hover:border-[#53645B] bg-[#111416] flex items-center gap-2 cursor-pointer"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
@@ -266,14 +239,13 @@ export default function Home() {
 
           <motion.button
             onClick={cycleUiTheme}
-            className="text-[0.75rem] font-medium uppercase tracking-wider text-[#889096] hover:text-[#ECEDEE] transition-all px-3 py-2 rounded-full border border-white/14 hover:border-white/28 bg-[#0F1011]/80 hover:bg-[#0F1011] backdrop-blur-md shadow-lg flex items-center gap-1.5 cursor-pointer"
-            style={{ fontFamily: "var(--font-mono)" }}
-            title={`Switch Theme: ${UI_THEME_NAMES[uiTheme]} (Click to cycle)`}
+            className="text-sm font-medium text-[#B4BBB8] hover:text-white transition-colors px-3 py-2 rounded-lg border border-[#343A37] hover:border-[#53645B] bg-[#111416] flex items-center gap-2 cursor-pointer"
+            aria-label={`Change interface theme. Current theme: ${UI_THEME_NAMES[uiTheme]}`}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
           >
-            <span>{UI_THEME_ICONS[uiTheme]}</span>
+            <Palette size={15} aria-hidden="true" />
             <span>{UI_THEME_NAMES[uiTheme]}</span>
           </motion.button>
         </div>

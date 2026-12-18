@@ -12,8 +12,8 @@ const SHORTCUTS: Shortcut[] = [
   { keys: ["?"], description: "Show keyboard shortcuts" },
   { keys: ["Esc"], description: "Close modals" },
   { keys: ["s"], description: "Save scenery" },
-  { keys: ["d"], description: "Toggle AMOLED dark mode" },
-  { keys: ["r"], description: "New landscape seed" },
+  { keys: ["d"], description: "Toggle dark scene mode" },
+  { keys: ["r"], description: "Create a new landscape" },
   { keys: ["t"], description: "Cycle scene theme" },
   { keys: ["←", "→"], description: "Cycle scene lighting (visual only)" },
 ];
@@ -79,12 +79,10 @@ export default function KeyboardShortcuts({
       {/* Help button */}
       <motion.button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-colors shadow-xl cursor-pointer"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-full transition-colors cursor-pointer"
         style={{
-          background: "rgba(15, 16, 18, 0.88)",
-          backdropFilter: "blur(16px)",
-          WebkitBackdropFilter: "blur(16px)",
-          border: "1px solid rgba(255, 255, 255, 0.14)",
+          background: "#111416",
+          border: "1px solid #3A423D",
         }}
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
@@ -103,7 +101,7 @@ export default function KeyboardShortcuts({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-md"
+              className="fixed inset-0 z-[100] bg-black/75"
             />
 
             {/* Modal content */}
@@ -115,14 +113,10 @@ export default function KeyboardShortcuts({
               className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-[101] w-full max-w-md px-4"
             >
               <div
-                className="rounded-3xl p-6 sm:p-7 shadow-2xl relative overflow-hidden"
+                className="rounded-2xl p-6 sm:p-7 shadow-lg relative overflow-hidden"
                 style={{
-                  background: "rgba(15, 16, 18, 0.94)",
-                  backdropFilter: "blur(28px) saturate(180%)",
-                  WebkitBackdropFilter: "blur(28px) saturate(180%)",
-                  border: "1px solid rgba(255, 255, 255, 0.14)",
-                  boxShadow:
-                    "0 24px 60px -12px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.14)",
+                  background: "#111416",
+                  border: "1px solid #303632",
                 }}
               >
                 {/* Header */}

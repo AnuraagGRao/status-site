@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { CircleAlert } from 'lucide-react';
 
 interface ErrorBoundaryProps {
   error: Error & { digest?: string };
@@ -14,19 +15,19 @@ export default function Error({ error, reset }: ErrorBoundaryProps) {
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white/5 backdrop-blur-md rounded-lg border border-white/10 p-8">
+    <div className="min-h-screen bg-[#090B0D] flex items-center justify-center px-4">
+      <div className="max-w-md w-full bg-[#111416] rounded-xl border border-[#303632] p-8">
         <div className="text-center">
-          <div className="text-4xl mb-4">⚠️</div>
+          <CircleAlert className="w-8 h-8 text-[#E39A91] mx-auto mb-4" aria-hidden="true" />
           <h1 className="text-2xl font-bold text-white mb-4">Something went wrong</h1>
           <p className="text-gray-400 text-sm mb-6">
-            An unexpected error occurred while rendering this page.
+            We couldn&apos;t load this page. You can try again.
           </p>
           
           {process.env.NODE_ENV === 'development' && (
             <details className="mb-6 text-left">
               <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-400 mb-2">
-                Error Details (Dev Only)
+                Error details (development only)
               </summary>
               <pre className="bg-gray-900/50 text-red-400 text-xs p-3 rounded overflow-auto max-h-32">
                 {error.message}
@@ -36,7 +37,7 @@ export default function Error({ error, reset }: ErrorBoundaryProps) {
           
           <button
             onClick={() => reset()}
-            className="w-full bg-gradient-to-r from-cyan-500/80 to-blue-500/80 hover:from-cyan-500 hover:to-blue-500 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300"
+            className="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-medium py-2 px-4 rounded-lg transition-colors"
           >
             Try Again
           </button>

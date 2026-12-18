@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Music, GitCommit, Gamepad2, Radio } from "lucide-react";
 import { LiveStatus } from "@/lib/hooks/useStatusPolling";
 
@@ -28,7 +28,7 @@ export default function LiveStatusCard({ liveStatus, isConnected }: LiveStatusCa
         <div className="flex items-center gap-2 text-xs">
           <div
             className={`w-2 h-2 rounded-full ${
-              isConnected ? "bg-green-400 animate-pulse" : "bg-gray-400"
+              isConnected ? "bg-green-400" : "bg-gray-400"
             }`}
           />
           <span className="opacity-60">

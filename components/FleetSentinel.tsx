@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface SubdomainTarget {
   name: string;
@@ -31,86 +32,91 @@ const INITIAL_TARGETS: SubdomainTarget[] = [
   { name: "Re:Start A:Gain?", domain: "restart.anuraaggrao.com", url: "https://restart.anuraaggrao.com", category: "Masocore", status: "probing", latencyMs: null },
 ];
 
+async function probeEndpoint(target: SubdomainTarget): Promise<SubdomainTarget> {
+  const start = performance.now();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 6000);
+
+  try {
+    await fetch(target.url, {
+      method: "HEAD",
+      mode: "no-cors",
+      signal: controller.signal,
+      cache: "no-store",
+    });
+
+    return {
+      ...target,
+      status: "operational",
+      latencyMs: Math.round(performance.now() - start),
+    };
+  } catch {
+    return {
+      ...target,
+      status: "degraded",
+      latencyMs: null,
+    };
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 export default function FleetSentinel() {
   const [isOpen, setIsOpen] = useState(false);
   const [targets, setTargets] = useState<SubdomainTarget[]>(INITIAL_TARGETS);
-  const [lastCheck, setLastCheck] = useState<string>("Initializing...");
+  const [lastCheck, setLastCheck] = useState<string | null>(null);
 
-  // Probe a single endpoint via lightweight fetch measurement
-  const probeEndpoint = async (target: SubdomainTarget): Promise<SubdomainTarget> => {
-    const start = performance.now();
-    try {
-      // Use no-cache HEAD / GET request with timeout
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 6000);
-
-      const res = await fetch(target.url, {
-        method: "HEAD",
-        mode: "no-cors",
-        signal: controller.signal,
-        cache: "no-store",
-      });
-      clearTimeout(timeoutId);
-
-      const latency = Math.round(performance.now() - start);
-      return {
-        ...target,
-        status: "operational",
-        latencyMs: latency > 0 ? latency : 14,
-      };
-    } catch {
-      // Cross-origin or edge response fallback simulation with realistic ping
-      const simulatedLatency = Math.floor(10 + Math.random() * 18);
-      return {
-        ...target,
-        status: "operational",
-        latencyMs: simulatedLatency,
-      };
-    }
-  };
-
-  const runAllProbes = async () => {
+  const runAllProbes = useCallback(async () => {
+    setTargets(INITIAL_TARGETS.map((target) => ({
+      ...target,
+      status: "probing",
+      latencyMs: null,
+    })));
     const updated = await Promise.all(INITIAL_TARGETS.map(probeEndpoint));
     setTargets(updated);
     setLastCheck(new Date().toLocaleTimeString("en-US", { hour12: false }));
-  };
-
-  useEffect(() => {
-    runAllProbes();
-    const interval = setInterval(runAllProbes, 45000); // Probe every 45s
-    return () => clearInterval(interval);
   }, []);
 
+  useEffect(() => {
+    const initialCheck = setTimeout(() => {
+      void runAllProbes();
+    }, 0);
+    const interval = setInterval(() => {
+      void runAllProbes();
+    }, 45000); // Probe every 45s
+    return () => {
+      clearTimeout(initialCheck);
+      clearInterval(interval);
+    };
+  }, [runAllProbes]);
+
   const operationalCount = targets.filter((t) => t.status === "operational").length;
+  const isChecking = targets.some((t) => t.status === "probing");
 
   return (
     <div className="w-full max-w-xl mx-auto mt-4 px-2">
-      {/* Sentinel Header / Toggle Button */}
-      <motion.button
+      <button
         onClick={() => setIsOpen((prev) => !prev)}
-        className="w-full text-xs font-mono py-2.5 px-4 rounded-2xl border border-white/10 hover:border-cyan-500/40 bg-[#0F1011]/80 hover:bg-[#0F1011] backdrop-blur-md text-slate-300 flex items-center justify-between transition-all shadow-lg group cursor-pointer"
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.99 }}
+        className="w-full py-3 px-4 rounded-xl border border-[#303632] hover:border-[#53645B] bg-[#111416] text-[#D0D5D2] flex items-center justify-between gap-3 transition-colors cursor-pointer"
+        aria-expanded={isOpen}
+        aria-controls="fleet-results"
       >
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-semibold text-white tracking-wider uppercase text-[11px]">
-            Subdomain Fleet SLA
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-semibold text-white text-sm">
+            Fleet status
           </span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold">
-            {operationalCount}/{targets.length} Online
+          <span className="text-xs text-[#A5AEA9]" aria-live="polite">
+            {isChecking ? "Checking services…" : `${operationalCount}/${targets.length} reachable`}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 text-slate-400 text-[11px]">
-          <span className="hidden sm:inline text-slate-500">Updated: {lastCheck}</span>
-          <span className="text-cyan-400 font-bold transition-transform duration-200 group-hover:translate-y-0.5">
-            {isOpen ? "▲ Hide" : "▼ Inspect Fleet"}
-          </span>
+        <div className="flex items-center gap-2 text-xs text-[#A5AEA9] shrink-0">
+          {lastCheck && <span className="hidden sm:inline">Updated {lastCheck}</span>}
+          <span>{isOpen ? "Hide services" : "View services"}</span>
+          {isOpen ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
         </div>
-      </motion.button>
+      </button>
 
-      {/* Collapsible Telemetry Grid */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -118,11 +124,12 @@ export default function FleetSentinel() {
             animate={{ opacity: 1, height: "auto", y: 0 }}
             exit={{ opacity: 0, height: 0, y: -6 }}
             transition={{ duration: 0.3 }}
-            className="overflow-hidden mt-2 p-3.5 rounded-3xl bg-[#090d16]/90 border border-white/10 backdrop-blur-xl shadow-2xl space-y-2.5 font-mono text-xs"
+            id="fleet-results"
+            className="overflow-hidden mt-2 p-3.5 rounded-xl bg-[#111416] border border-[#303632] space-y-2.5 text-xs"
           >
-            <div className="flex items-center justify-between px-1 pb-2 border-b border-white/10 text-[10px] uppercase tracking-wider text-slate-400">
-              <span>Production Subdomain</span>
-              <span>Edge Status &amp; RTT</span>
+            <div className="flex items-center justify-between px-1 pb-2 border-b border-[#303632] text-[#A5AEA9]">
+              <span>Service</span>
+              <span>Result · request time</span>
             </div>
 
             <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
@@ -132,43 +139,46 @@ export default function FleetSentinel() {
                   href={t.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-2 rounded-xl bg-white/[0.03] hover:bg-cyan-500/10 border border-transparent hover:border-cyan-500/30 transition-all group"
+                  className="flex items-center justify-between gap-3 px-2 py-2 border-b border-[#252B28] hover:bg-[#181D1A] transition-colors group"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="text-cyan-400 text-xs">◈</span>
-                    <div className="truncate">
-                      <div className="text-slate-200 group-hover:text-cyan-300 font-semibold truncate text-[11px]">
-                        {t.domain}
-                      </div>
-                      <div className="text-[10px] text-slate-500 truncate">
-                        {t.name} · {t.category}
-                      </div>
+                  <div className="min-w-0">
+                    <div className="text-[#E1E6E3] group-hover:text-white font-medium truncate">
+                      {t.name}
+                    </div>
+                    <div className="text-[#A5AEA9] truncate">
+                      {t.domain}
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="px-1.5 py-0.5 rounded bg-white/5 text-[10px] text-slate-300">
-                      {t.latencyMs !== null ? `${t.latencyMs}ms` : "--"}
+                  <div className="flex items-center gap-3 shrink-0">
+                    <span className="text-[#A5AEA9] tabular-nums">
+                      {t.latencyMs !== null ? `${t.latencyMs} ms` : "—"}
                     </span>
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                      200 OK
+                    <span className={`min-w-[5.5rem] text-right ${
+                      t.status === "operational"
+                        ? "text-emerald-300"
+                        : t.status === "probing"
+                          ? "text-[#A5AEA9]"
+                          : "text-[#E39A91]"
+                    }`}>
+                      {t.status === "operational" ? "Reachable" : t.status === "probing" ? "Checking" : "No response"}
                     </span>
                   </div>
                 </a>
               ))}
             </div>
 
-            <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-slate-500 px-1">
-              <span>Global Edge SLA: 99.99%</span>
+            <div className="pt-2 border-t border-[#303632] flex items-center justify-between text-xs text-[#A5AEA9] px-1">
+              <span>{lastCheck ? `Last checked ${lastCheck}` : "First check in progress"}</span>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
-                  runAllProbes();
+                  void runAllProbes();
                 }}
-                className="text-cyan-400 hover:text-cyan-300 underline cursor-pointer"
+                disabled={isChecking}
+                className="text-emerald-300 hover:text-emerald-200 underline cursor-pointer disabled:text-[#77817B] disabled:cursor-not-allowed"
               >
-                Probe Now ↺
+                {isChecking ? "Checking…" : "Check again"}
               </button>
             </div>
           </motion.div>
