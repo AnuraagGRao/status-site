@@ -30,6 +30,7 @@ const INITIAL_TARGETS: SubdomainTarget[] = [
   { name: "Companion Protocol", domain: "companion.anuraaggrao.com", url: "https://companion.anuraaggrao.com", category: "Roguelite", status: "probing", latencyMs: null },
   { name: "Orbital Gravity Lab", domain: "orbit.anuraaggrao.com", url: "https://orbit.anuraaggrao.com", category: "Simulation", status: "probing", latencyMs: null },
   { name: "Re:Start A:Gain?", domain: "restart.anuraaggrao.com", url: "https://restart.anuraaggrao.com", category: "Masocore", status: "probing", latencyMs: null },
+  { name: "Party Hub Arena", domain: "party.anuraaggrao.com", url: "https://party.anuraaggrao.com", category: "Multiplayer Arena", status: "probing", latencyMs: null },
 ];
 
 async function probeEndpoint(target: SubdomainTarget): Promise<SubdomainTarget> {
