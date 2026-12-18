@@ -120,7 +120,7 @@ export function useStatusWebSocket(
       
       // Fall back to polling immediately
       if (fallbackToPolling) {
-        pollStatus();
+        queueMicrotask(() => pollStatus());
         pollingRef.current = setInterval(pollStatus, pollingInterval);
       }
     }

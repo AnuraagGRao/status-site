@@ -23,10 +23,10 @@ export function useSceneWorker() {
         setError("Worker failed to initialize");
       };
 
-      setIsReady(true);
+      queueMicrotask(() => setIsReady(true));
     } catch (err) {
       console.error("Failed to create worker:", err);
-      setError("Web Workers not supported");
+      queueMicrotask(() => setError("Web Workers not supported"));
     }
 
     return () => {
